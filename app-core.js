@@ -1,11 +1,12 @@
 const SECTIONS = [
-  ["home","⌂","Головна"],["strategist","◉","Стратег"],["editor","✂","Редактор"],["brands","✧","Бренди"],["references","▧","Референси"],
+  ["home","⌂","Головна"],["copilot","✦","AI Co-pilot"],["strategist","◉","Стратег"],["editor","✂","Редактор"],["brands","✧","Бренди"],["references","▧","Референси"],
   ["carousels","▤","Каруселі"],["trials","◇","Trial Reels"],["scripts","✎","Сценарист"],
   ["social","◎","Social Manager"],["calendar","▦","Календар"],["footage","▣","Footage"],
   ["brain","✧","Brain"],["styles","◈","Стилі"]
 ];
 const TITLES = {
- home:["Твоя робоча панель","Огляд контенту, задач і наступних публікацій."],
+ home:["Твоя робоча панель","Ідеї, зйомки, сценарії та наступні кроки — в одному місці."],
+ copilot:["AI Creative Director","Готові концепції та сценарії для Reels під твої ніші й цілі."],
  strategist:["Стратег","Внось статистику Instagram і відстежуй динаміку контенту."],
  editor:["Редактор Reels","Готуй монтажні завдання, структуру роликів і технічні примітки."],
  carousels:["Конструктор каруселей","Створюй структуру слайдів і перевіряй послідовність подачі."],
@@ -50,7 +51,7 @@ const fresh = () => ({
   rules:"One personal Instagram account. Main video language: English. Grow through Reels, Trial Reels and pinned posts. No direct selling through Stories for now. Able to film at home and outdoors. Initial tools budget: €0; workflow must work on iPhone and iPad.",
   offers:"UGC video; product demo and unboxing; lifestyle Reels; outfit and styling content; beauty/perfume content; photo and video assets; travel and hotel content; paid brand collaborations."
  },
- active:"home"
+ active:"home", copilotDraft:null
 });
 let state = load();
 function load(){
@@ -61,6 +62,7 @@ function load(){
    if(Array.isArray(raw[key]))base[key]=raw[key];
   }
   if(raw.analytics&&typeof raw.analytics==="object")base.analytics={...base.analytics,...raw.analytics};
+  if(raw.copilotDraft&&typeof raw.copilotDraft==="object")base.copilotDraft=raw.copilotDraft;
   if(raw.brain&&typeof raw.brain==="object"){for(const key of Object.keys(base.brain)){if(typeof raw.brain[key]==="string"&&raw.brain[key].trim())base.brain[key]=raw.brain[key]}}
   if(SECTIONS.some(section=>section[0]===raw.active))base.active=raw.active;
   return base;
@@ -75,7 +77,7 @@ function toast(msg){const el=document.getElementById("toast");el.textContent=msg
 function navButton(s,compact=false){return `<button class="nav-link ${state.active===s[0]?"active":""}" data-tab="${s[0]}"><span class="nav-icon">${s[1]}</span><span>${s[2]}</span></button>`}
 function renderNav(){
  document.getElementById("sideNav").innerHTML=SECTIONS.map(s=>navButton(s)).join("");
- const mobileIds=["home","strategist","editor","scripts","calendar","carousels","trials","social","footage","brain","styles"];
+ const mobileIds=["home","copilot","strategist","editor","scripts","calendar","carousels","trials","social","footage","brain","styles"];
  document.getElementById("mobileNav").innerHTML=mobileIds.map(id=>navButton(SECTIONS.find(s=>s[0]===id))).join("");
 }
 function head(id,actions=""){
