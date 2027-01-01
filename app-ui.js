@@ -1,5 +1,5 @@
 const VIEWS={home:homeView,strategist:strategistView,editor:editorView,carousels:carouselsView,trials:trialsView,scripts:scriptsView,social:socialView,calendar:calendarView,footage:footageView,brain:brainView,styles:stylesView};
-function render(){renderNav();document.getElementById("view").innerHTML=(VIEWS[state.active]||homeView)();save();document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{state.active=b.dataset.tab;document.getElementById("sidebar").classList.remove("open");render();window.scrollTo(0,0)}))}
+function render(){renderNav();document.getElementById("view").innerHTML=(VIEWS[state.active]||homeView)();save()}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function add(collection,obj){state[collection].push({id:id(),...obj,createdAt:new Date().toISOString()});save();render();toast("Збережено")}
 function exportData(){
