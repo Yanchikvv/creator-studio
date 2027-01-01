@@ -27,7 +27,7 @@ function stylesView(){
 }
 
 const BRAND_STAGES=["У списку","Дослідити","Підготувати пропозицію","Написано","Відповіли","Переговори","Угода","Опубліковано","Пауза","Відмова"];
-const BRAND_COUNTRIES=["Німеччина","Польща","Греція","Італія","Франція","Велика Британія","Нідерланди","США"];
+const BRAND_COUNTRIES=["Німеччина","Польща","Греція","Італія","Франція","Велика Британія","Нідерланди","США","Фінляндія","Данія"];
 const BRAND_CATEGORIES=["Fashion / одяг","Lingerie / білизна","Beauty / косметика","Perfume / парфуми","Sportswear / спорт","Watches & accessories","Travel / готелі","Lifestyle / інше"];
 function brandMessage(brand,kind="dm"){
  const name=brand.name||"[Brand name]";
