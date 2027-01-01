@@ -51,7 +51,7 @@ const fresh = () => ({
   rules:"One personal Instagram account. Main video language: English. Grow through Reels, Trial Reels and pinned posts. No direct selling through Stories for now. Able to film at home and outdoors. Initial tools budget: €0; workflow must work on iPhone and iPad.",
   offers:"UGC video; product demo and unboxing; lifestyle Reels; outfit and styling content; beauty/perfume content; photo and video assets; travel and hotel content; paid brand collaborations."
  },
- active:"home", copilotDraft:null, seedVersion:3
+ active:"home", copilotDraft:null, calendarMonth:new Date().toISOString().slice(0,7), seedVersion:4
 });
 let state = load();
 function load(){
@@ -63,6 +63,7 @@ function load(){
   }
   if(raw.analytics&&typeof raw.analytics==="object")base.analytics={...base.analytics,...raw.analytics};
   if(raw.copilotDraft&&typeof raw.copilotDraft==="object")base.copilotDraft=raw.copilotDraft;
+  if(typeof raw.calendarMonth==="string"&&/^\\d{4}-\\d{2}$/.test(raw.calendarMonth))base.calendarMonth=raw.calendarMonth;
   if(raw.brain&&typeof raw.brain==="object"){for(const key of Object.keys(base.brain)){if(typeof raw.brain[key]==="string"&&raw.brain[key].trim())base.brain[key]=raw.brain[key]}}
   if(SECTIONS.some(section=>section[0]===raw.active))base.active=raw.active;
   return base;
@@ -76,9 +77,14 @@ function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
 function navButton(s,compact=false){return `<button class="nav-link ${state.active===s[0]?"active":""}" data-tab="${s[0]}"><span class="nav-icon">${s[1]}</span><span>${s[2]}</span></button>`}
 function renderNav(){
- document.getElementById("sideNav").innerHTML=SECTIONS.map(s=>navButton(s)).join("");
- const mobileIds=["home","copilot","strategist","editor","brands","references","scripts","calendar","carousels","trials","social","footage","brain","styles"];
- document.getElementById("mobileNav").innerHTML=mobileIds.map(id=>navButton(SECTIONS.find(s=>s[0]===id))).join("");
+ const groups=[
+  ["PLAN & CREATE",["home","calendar","copilot","scripts","editor","carousels"]],
+  ["GROW & CONNECT",["strategist","trials","brands","social"]],
+  ["YOUR LIBRARY",["footage","references","brain","styles"]]
+ ];
+ document.getElementById("sideNav").innerHTML=groups.map(([label,ids])=>`<div class="nav-group"><div class="nav-group-label">${label}</div>${ids.map(id=>navButton(SECTIONS.find(s=>s[0]===id))).join("")}</div>`).join("");
+ const mobileIds=["home","calendar","copilot","footage","strategist"];
+ document.getElementById("mobileNav").innerHTML=mobileIds.map(id=>navButton(SECTIONS.find(s=>s[0]===id),true)).join("")+`<button class="nav-link mobile-more" data-action="open-menu"><span class="nav-icon">＋</span><span>Ще</span></button>`;
 }
 function head(id,actions=""){
  const [title,sub]=TITLES[id];
