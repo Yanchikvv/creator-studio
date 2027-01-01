@@ -52,8 +52,8 @@ Best regards,
 }
 function brandView(){
  const counts=BRAND_STAGES.slice(0,8).map(stage=>({stage,count:state.brands.filter(b=>b.stage===stage).length}));
- const sorted=state.brands.slice().sort((a,b)=>(a.followUp||"9999").localeCompare(b.followUp||"9999"));
- const brandCards=sorted.length?sorted.slice().reverse().map(b=>`
+ const sorted=state.brands.slice().sort((a,b)=>{if(!a.followUp)return 1;if(!b.followUp)return -1;return a.followUp.localeCompare(b.followUp)});
+ const brandCards=sorted.length?sorted.map(b=>`
   <article class="brand-record">
    <div class="brand-record-top"><div><div class="brand-category">${esc(b.category||"Категорію не вказано")} · ${esc(b.country||"Країну не вказано")}</div><h3>${esc(b.name)}</h3></div><span class="priority-label priority-${esc((b.priority||"Середній").toLowerCase())}">${esc(b.priority||"Середній")} пріоритет</span></div>
    <div class="brand-record-meta">${b.website?`<a href="${esc(safeHttpUrl(b.website))}" target="_blank" rel="noopener">Сайт ↗</a>`:""} ${b.instagram?`<a href="${esc(safeHttpUrl(b.instagram))}" target="_blank" rel="noopener">Instagram ↗</a>`:""} ${b.email?`<span>${esc(b.email)}</span>`:""}</div>
