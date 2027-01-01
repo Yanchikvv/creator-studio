@@ -63,7 +63,7 @@ function load(){
   }
   if(raw.analytics&&typeof raw.analytics==="object")base.analytics={...base.analytics,...raw.analytics};
   if(raw.copilotDraft&&typeof raw.copilotDraft==="object")base.copilotDraft=raw.copilotDraft;
-  if(typeof raw.calendarMonth==="string"&&/^\\d{4}-\\d{2}$/.test(raw.calendarMonth))base.calendarMonth=raw.calendarMonth;
+  if(typeof raw.calendarMonth==="string"&&/^\d{4}-\d{2}$/.test(raw.calendarMonth))base.calendarMonth=raw.calendarMonth;
   if(raw.brain&&typeof raw.brain==="object"){for(const key of Object.keys(base.brain)){if(typeof raw.brain[key]==="string"&&raw.brain[key].trim())base.brain[key]=raw.brain[key]}}
   if(SECTIONS.some(section=>section[0]===raw.active))base.active=raw.active;
   return base;
