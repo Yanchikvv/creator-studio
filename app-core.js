@@ -1,5 +1,5 @@
 const SECTIONS = [
-  ["home","⌂","Головна"],["strategist","◉","Стратег"],["editor","✂","Редактор"],
+  ["home","⌂","Головна"],["strategist","◉","Стратег"],["editor","✂","Редактор"],["brands","✧","Бренди"],["references","▧","Референси"],
   ["carousels","▤","Каруселі"],["trials","◇","Trial Reels"],["scripts","✎","Сценарист"],
   ["social","◎","Social Manager"],["calendar","▦","Календар"],["footage","▣","Footage"],
   ["brain","✧","Brain"],["styles","◈","Стилі"]
@@ -15,13 +15,21 @@ const TITLES = {
  calendar:["Контент-календар","Плануй публікації та контролюй їхній статус."],
  footage:["Бібліотека Footage","Каталогізуй відеоматеріали за темами та проєктами."],
  brain:["Brain — база бренду","Зберігай позиціонування, тон комунікації та контентні опори."],
- styles:["Стилі монтажу","Фіксуй повторювані правила монтажу й оформлення."]
+ styles:["Стилі монтажу","Фіксуй повторювані правила монтажу й оформлення."],
+ brands:["Brand Partnerships","Веди базу брендів, контакти, пропозиції та статуси співпраці."],
+ references:["Reference Library","Збирай візуальні референси, посилання, приклади подачі та монтажні прийоми."]
 };
 const KEY = "creator-studio-v1";
 const fresh = () => ({
- posts:[], scripts:[], editor:[], carousels:[], trials:[], comments:[], footage:[], styles:[],
+ posts:[], scripts:[], editor:[], carousels:[], trials:[], comments:[], footage:[], styles:[], brands:[], references:[],
  analytics:{followers:"",reach:"",likes:"",comments:"",saves:"",shares:"",period:""},
- brain:{voice:"",audience:"",pillars:"",rules:"",offers:""},
+ brain:{
+  voice:"English-first, natural, confident and visually driven. Short hooks, clear storytelling, polished but personal delivery.",
+  audience:"Lifestyle, fashion, beauty and travel audiences across Germany, Poland, Greece, Italy, France, the UK, the Netherlands and the US.",
+  pillars:"Fashion & outfits; lingerie and styling; beauty and perfumes; sportswear and active lifestyle; travel and hotels; creator behind-the-scenes and UGC.",
+  rules:"One personal Instagram account. Main video language: English. Grow through Reels, Trial Reels and pinned posts. No direct selling through Stories for now. Able to film at home and outdoors. Initial tools budget: €0; workflow must work on iPhone and iPad.",
+  offers:"UGC video; product demo and unboxing; lifestyle Reels; outfit and styling content; beauty/perfume content; photo and video assets; travel and hotel content; paid brand collaborations."
+ },
  active:"home"
 });
 let state = load();
@@ -29,7 +37,7 @@ function load(){
  try{
   const raw=JSON.parse(localStorage.getItem(KEY)||"{}");
   const base=fresh();
-  for(const key of ["posts","scripts","editor","carousels","trials","comments","footage","styles"]){
+  for(const key of ["posts","scripts","editor","carousels","trials","comments","footage","styles","brands","references"]){
    if(Array.isArray(raw[key]))base[key]=raw[key];
   }
   if(raw.analytics&&typeof raw.analytics==="object")base.analytics={...base.analytics,...raw.analytics};
