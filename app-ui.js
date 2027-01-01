@@ -1,5 +1,22 @@
 const VIEWS={home:homeView,strategist:strategistView,editor:editorView,carousels:carouselsView,trials:trialsView,scripts:scriptsView,social:socialView,calendar:calendarView,footage:footageView,brain:brainView,styles:stylesView};
-function render(){renderNav();document.getElementById("view").innerHTML=(VIEWS[state.active]||homeView)();save()}
+function render(){
+ const root=document.getElementById("view");
+ try{
+  renderNav();
+  root.innerHTML=(VIEWS[state.active]||homeView)();
+  save();
+ }catch(error){
+  console.error("Creator Studio render error:",error);
+  root.innerHTML=`<section class="card error-card"><div class="eyebrow">CREATOR STUDIO / RECOVERY</div><h1>Не вдалося завантажити робочий простір</h1><p class="page-subtitle">Схоже, браузер зупинив один із модулів. Дані не видаляються. Онови сторінку або відкрий її в Safari.</p><button class="btn primary" onclick="location.reload()">Перезавантажити</button><details><summary>Технічна інформація</summary><pre>${String(error&&error.stack||error).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</pre></details></section>`;
+ }
+}
+window.addEventListener("error",event=>{
+ const root=document.getElementById("view");
+ if(root&&!root.innerHTML.trim()){
+  root.innerHTML='<section class="card error-card"><h1>Помилка запуску Creator Studio</h1><p>Перезавантаж сторінку. Якщо помилка повториться, надішли скриншот цього екрана.</p></section>';
+ }
+});
+window.addEventListener("unhandledrejection",event=>console.error("Creator Studio async error:",event.reason));
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function add(collection,obj){state[collection].push({id:id(),...obj,createdAt:new Date().toISOString()});save();render();toast("Збережено")}
 function exportData(){
