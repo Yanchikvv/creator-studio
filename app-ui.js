@@ -28,6 +28,100 @@ function fallbackCopy(text){
  try{document.execCommand("copy");toast("Текст скопійовано")}catch(e){toast("Не вдалося скопіювати текст")}
  area.remove();
 }
+
+let pendingMediaFiles=[];
+let activeMediaObjectUrl=null;
+const MEDIA_DB_NAME="creator-studio-media-v1";
+function openMediaDB(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){reject(new Error("IndexedDB unavailable"));return}
+  const request=indexedDB.open(MEDIA_DB_NAME,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("files"))db.createObjectStore("files",{keyPath:"id"})};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("Cannot open media database"));
+ });
+}
+async function putMediaBlob(mediaId,file){
+ const db=await openMediaDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("files","readwrite");
+  tx.objectStore("files").put({id:mediaId,blob:file,name:file.name,type:file.type});
+  tx.oncomplete=()=>{db.close();resolve(true)};
+  tx.onerror=()=>{db.close();reject(tx.error||new Error("Cannot save media"))};
+ });
+}
+async function getMediaBlob(mediaId){
+ const db=await openMediaDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("files","readonly"),req=tx.objectStore("files").get(mediaId);
+  req.onsuccess=()=>{const result=req.result;db.close();resolve(result?.blob||null)};
+  req.onerror=()=>{db.close();reject(req.error)};
+ });
+}
+async function deleteMediaBlob(mediaId){
+ try{
+  const db=await openMediaDB();
+  await new Promise((resolve,reject)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(mediaId);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+  db.close();
+ }catch(error){console.warn("Media delete failed",error)}
+}
+function fileSizeLabel(bytes){
+ if(bytes<1024*1024)return Math.round(bytes/1024)+" KB";
+ return (bytes/(1024*1024)).toFixed(1)+" MB";
+}
+function createMediaThumbnail(file){
+ return new Promise(resolve=>{
+  const url=URL.createObjectURL(file);
+  const draw=(source,w,h)=>{
+   try{
+    const max=720,scale=Math.min(1,max/Math.max(w,h)),canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+    canvas.getContext("2d").drawImage(source,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL("image/jpeg",.72));
+   }catch(error){resolve("")}finally{URL.revokeObjectURL(url)}
+  };
+  if(file.type.startsWith("image/")){
+   const img=new Image();img.onload=()=>draw(img,img.naturalWidth,img.naturalHeight);img.onerror=()=>{URL.revokeObjectURL(url);resolve("")};img.src=url;
+  }else{
+   const video=document.createElement("video");video.muted=true;video.playsInline=true;video.preload="metadata";
+   video.onloadedmetadata=()=>{try{video.currentTime=Math.min(1,Math.max(.1,(video.duration||1)/3))}catch(error){URL.revokeObjectURL(url);resolve("")}};
+   video.onseeked=()=>draw(video,video.videoWidth||480,video.videoHeight||270);
+   video.onerror=()=>{URL.revokeObjectURL(url);resolve("")};video.src=url;
+  }
+ });
+}
+async function saveMediaFiles(files,meta){
+ let saved=0;
+ for(const file of files){
+  if(!(file.type.startsWith("image/")||file.type.startsWith("video/")))continue;
+  if(file.size>100*1024*1024){toast(file.name+" перевищує 100 МБ — пропущено");continue}
+  const mediaId=id();
+  try{
+   const thumbnail=await createMediaThumbnail(file);
+   await putMediaBlob(mediaId,file);
+   state.footage.push({id:mediaId,mediaId,title:file.name,project:meta.project||"Особиста медіатека",tags:meta.tags||"",notes:meta.notes||"",mediaType:file.type,size:file.size,sizeLabel:fileSizeLabel(file.size),thumbnail,createdAt:new Date().toISOString()});
+   saved++;
+  }catch(error){console.error(error);toast("Не вдалося зберегти "+file.name+" у Safari")}
+ }
+ pendingMediaFiles=[];save();render();
+ toast(saved?"Додано матеріалів: "+saved:"Файли не збережено");
+}
+async function openMediaFile(mediaId){
+ const meta=state.footage.find(x=>x.id===mediaId);if(!meta)return;
+ try{
+  const blob=await getMediaBlob(mediaId);
+  if(!blob){toast("Оригінал не знайдено. Можливо, дані Safari були очищені.");return}
+  if(activeMediaObjectUrl)URL.revokeObjectURL(activeMediaObjectUrl);
+  activeMediaObjectUrl=URL.createObjectURL(blob);
+  const isVideo=(meta.mediaType||blob.type).startsWith("video/");
+  const preview=isVideo?'<video class="media-viewer-video" src="'+activeMediaObjectUrl+'" controls playsinline autoplay></video>':'<img class="media-viewer-image" src="'+activeMediaObjectUrl+'" alt="'+esc(meta.title)+'">';
+  document.getElementById("modalRoot").innerHTML='<div class="modal-backdrop" data-close><div class="modal media-modal"><button class="mini-btn modal-close" data-close>Закрити ✕</button><div class="eyebrow">YOUR ORIGINAL FILE</div><h2>'+esc(meta.title)+'</h2>'+preview+'<div class="media-viewer-meta">'+esc(meta.project||"")+' · '+esc(meta.sizeLabel||"")+'</div><a class="btn primary" href="'+activeMediaObjectUrl+'" download="'+esc(meta.title)+'">Завантажити оригінал ↓</a></div></div>';
+ }catch(error){console.error(error);toast("Не вдалося відкрити файл")}
+}
+async function removeMediaFile(mediaId){
+ await deleteMediaBlob(mediaId);state.footage=state.footage.filter(x=>x.id!==mediaId);save();render();toast("Медіафайл видалено");
+}
+
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function add(collection,obj){state[collection].push({id:id(),...obj,createdAt:new Date().toISOString()});save();render();toast("Збережено")}
 function exportData(){
