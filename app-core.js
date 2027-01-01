@@ -1,0 +1,50 @@
+const SECTIONS = [
+  ["home","⌂","Головна"],["strategist","◉","Стратег"],["editor","✂","Редактор"],
+  ["carousels","▤","Каруселі"],["trials","◇","Trial Reels"],["scripts","✎","Сценарист"],
+  ["social","◎","Social Manager"],["calendar","▦","Календар"],["footage","▣","Footage"],
+  ["brain","✧","Brain"],["styles","◈","Стилі"]
+];
+const TITLES = {
+ home:["Твоя робоча панель","Огляд контенту, задач і наступних публікацій."],
+ strategist:["Стратег","Внось статистику Instagram і відстежуй динаміку контенту."],
+ editor:["Редактор Reels","Готуй монтажні завдання, структуру роликів і технічні примітки."],
+ carousels:["Конструктор каруселей","Створюй структуру слайдів і перевіряй послідовність подачі."],
+ trials:["Trial Reels","Порівнюй тестові хуки та результати пробних роликів."],
+ scripts:["Сценарист","Зберігай сценарії, хуки, сцени та заклики до дії."],
+ social:["Social Manager","Веди список коментарів і готуй відповіді."],
+ calendar:["Контент-календар","Плануй публікації та контролюй їхній статус."],
+ footage:["Бібліотека Footage","Каталогізуй відеоматеріали за темами та проєктами."],
+ brain:["Brain — база бренду","Зберігай позиціонування, тон комунікації та контентні опори."],
+ styles:["Стилі монтажу","Фіксуй повторювані правила монтажу й оформлення."]
+};
+const KEY = "creator-studio-v1";
+const fresh = () => ({
+ posts:[], scripts:[], editor:[], carousels:[], trials:[], comments:[], footage:[], styles:[],
+ analytics:{followers:"",reach:"",likes:"",comments:"",saves:"",shares:"",period:""},
+ brain:{voice:"",audience:"",pillars:"",rules:"",offers:""},
+ active:"home"
+});
+let state = load();
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
+function navButton(s,compact=false){return `<button class="nav-link ${state.active===s[0]?"active":""}" data-tab="${s[0]}"><span class="nav-icon">${s[1]}</span><span>${s[2]}</span></button>`}
+function renderNav(){
+ document.getElementById("sideNav").innerHTML=SECTIONS.map(s=>navButton(s)).join("");
+ const mobileIds=["home","strategist","editor","scripts","calendar","carousels","trials","social","footage","brain","styles"];
+ document.getElementById("mobileNav").innerHTML=mobileIds.map(id=>navButton(SECTIONS.find(s=>s[0]===id))).join("");
+}
+function head(id,actions=""){
+ const [title,sub]=TITLES[id];
+ return `<div class="page-head"><div><div class="eyebrow">CREATOR WORKSPACE / ${id.toUpperCase()}</div><h1>${title}</h1><p class="page-subtitle">${sub}</p></div><div class="head-actions">${actions}</div></div>`;
+}
+function card(title,body,extra=""){return `<section class="card ${extra}"><div class="card-head"><h2>${title}</h2></div>${body}</section>`}
+function empty(text){return `<div class="empty"><div class="empty-icon">◇</div>${text}</div>`}
+function dateLabel(d){if(!d)return "Без дати";try{return new Date(d+"T12:00:00").toLocaleDateString("uk-UA",{day:"numeric",month:"short",year:"numeric"})}catch(e){return d}}
+function statusPill(s){const c=s==="Опубліковано"||s==="Готово"?"green":s==="У роботі"?"blue":"purple";return `<span class="pill ${c}">${esc(s||"Ідея")}</span>`}
+function rows(items,fields,emptyText){
+ if(!items.length)return empty(emptyText);
+ return `<div class="list">${items.slice().reverse().map((it,idx)=>`<div class="list-row"><div class="grow"><b>${esc(it[fields.title]||"Без назви")}</b><p>${esc(it[fields.sub]||"")}</p>${it.status?statusPill(it.status):""}${it.date?` <span class="pill">${dateLabel(it.date)}</span>`:""}</div><button class="mini-btn delete" data-delete="${fields.collection}" data-id="${it.id}">Видалити</button></div>`).join("")}</div>`;
+}
+function metric(label,value,foot,icon){return `<div class="card"><div class="card-head"><span class="metric-label">${label}</span><span class="metric-icon">${icon}</span></div><div class="metric-value">${value}</div><div class="metric-foot">${foot}</div></div>`}
