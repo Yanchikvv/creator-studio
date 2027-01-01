@@ -77,7 +77,7 @@ function toast(msg){const el=document.getElementById("toast");el.textContent=msg
 function navButton(s,compact=false){return `<button class="nav-link ${state.active===s[0]?"active":""}" data-tab="${s[0]}"><span class="nav-icon">${s[1]}</span><span>${s[2]}</span></button>`}
 function renderNav(){
  document.getElementById("sideNav").innerHTML=SECTIONS.map(s=>navButton(s)).join("");
- const mobileIds=["home","copilot","strategist","editor","scripts","calendar","carousels","trials","social","footage","brain","styles"];
+ const mobileIds=["home","copilot","strategist","editor","brands","references","scripts","calendar","carousels","trials","social","footage","brain","styles"];
  document.getElementById("mobileNav").innerHTML=mobileIds.map(id=>navButton(SECTIONS.find(s=>s[0]===id))).join("");
 }
 function head(id,actions=""){
