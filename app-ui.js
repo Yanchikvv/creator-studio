@@ -87,7 +87,7 @@ document.addEventListener("submit",e=>{
  if(type==="analytics"){state.analytics=d;save();render();toast("Статистику оновлено");return}
  if(type==="brain"){state.brain=d;save();render();toast("Профіль бренду збережено");return}
  if(type==="brand"){add("brands",d);return}
- if(type==="reference"){add("references",{...d,imageData:d.imageData||"",imageName:d.imageName||""});return}
+ if(type==="reference"){(()=>{delete d.refImage;add("references",{...d,imageData:d.imageData||"",imageName:d.imageName||""})})();return}
  if(type==="carousel"){const slides=(d.slides||"").split("\n").map(x=>x.trim()).filter(Boolean);if(!slides.length){toast("Додай хоча б один слайд");return}add("carousels",{title:d.title,slides,cta:d.cta});return}
  const map={post:"posts",script:"scripts",editor:"editor",trial:"trials",comment:"comments",footage:"footage",style:"styles"};
  const collection=map[type];if(collection)add(collection,d);
@@ -96,4 +96,4 @@ document.getElementById("backupBtn").addEventListener("click",exportData);
 document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
 document.getElementById("importFile").addEventListener("change",e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=""});
 render();
-if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=2",{updateViaCache:"none"}).then(registration=>registration.update()).catch(()=>{}))}
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=3",{updateViaCache:"none"}).then(registration=>registration.update()).catch(()=>{}))}
