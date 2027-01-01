@@ -23,6 +23,12 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          node --check app-core.js
+          node --check app-views-1.js
+          node --check app-views-2.js
+          node --check app-ui.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
