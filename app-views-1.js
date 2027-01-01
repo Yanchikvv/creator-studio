@@ -11,6 +11,8 @@ function homeView(){
   ["scripts","✎","AI Scriptwriter","Бібліотека сценаріїв і гачків"],
   ["calendar","▦","Content Calendar","Планування публікацій за датами"],
   ["strategist","◉","Analytics","Охоплення, взаємодії та ER"],
+  ["brands","✧","Brand Partnerships","Пошук брендів, контакти та співпраці"],
+  ["references","▧","Reference Library","Візуальні приклади, скриншоти й ідеї"],
   ["footage","▣","Media Library","Каталог матеріалів і референсів"],
   ["brain","✧","Brand Brain","Тон комунікації та контентні опори"],
   ["trials","◇","Trial Reels","Порівняння гіпотез і перших хуків"]
