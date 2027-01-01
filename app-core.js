@@ -51,7 +51,7 @@ const fresh = () => ({
   rules:"One personal Instagram account. Main video language: English. Grow through Reels, Trial Reels and pinned posts. No direct selling through Stories for now. Able to film at home and outdoors. Initial tools budget: €0; workflow must work on iPhone and iPad.",
   offers:"UGC video; product demo and unboxing; lifestyle Reels; outfit and styling content; beauty/perfume content; photo and video assets; travel and hotel content; paid brand collaborations."
  },
- active:"home", copilotDraft:null
+ active:"home", copilotDraft:null, seedVersion:3
 });
 let state = load();
 function load(){
@@ -59,7 +59,7 @@ function load(){
   const raw=JSON.parse(localStorage.getItem(KEY)||"{}");
   const base=fresh();
   for(const key of ["posts","scripts","editor","carousels","trials","comments","footage","styles","brands","references"]){
-   if(Array.isArray(raw[key]))base[key]=raw[key];
+   if(Array.isArray(raw[key])){if((key==="brands"||key==="references")&&raw[key].length===0&&Number(raw.seedVersion||0)<3)continue;base[key]=raw[key]}
   }
   if(raw.analytics&&typeof raw.analytics==="object")base.analytics={...base.analytics,...raw.analytics};
   if(raw.copilotDraft&&typeof raw.copilotDraft==="object")base.copilotDraft=raw.copilotDraft;
