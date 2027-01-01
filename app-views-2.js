@@ -36,7 +36,7 @@ function brandMessage(brand,kind="dm"){
 
 Hello ${name} team,
 
-I’m a content creator, videographer and UGC creator producing English-language short-form content across fashion, beauty, lifestyle and travel.
+I’m a content creator, videographer and video editor producing English-language short-form content across fashion, beauty, lifestyle and travel. I can support the full creative cycle — from concept and shoot planning to filming and editing — both at home and outdoors.
 
 I’d love to explore a collaboration with ${name}. I can create Reels and UGC videos, product demonstrations, styling content, unboxings, and photo/video assets that fit your brand’s visual identity.
 
