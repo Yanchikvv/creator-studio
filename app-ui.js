@@ -131,6 +131,17 @@ document.addEventListener("click",e=>{
  const del=e.target.closest("[data-delete]");if(del){const k=del.dataset.delete;if(k==="footage"){removeMediaFile(del.dataset.id);return}state[k]=state[k].filter(x=>x.id!==del.dataset.id);save();render();toast("Запис видалено");return}
  const action=e.target.closest("[data-action]")?.dataset.action;
  if(action==="export")exportData();if(action==="import")document.getElementById("importFile").click();if(action==="help")showHelp();
+ if(action==="create-week-plan"){
+  const picks=[STARTER_IDEAS[0],STARTER_IDEAS[1],STARTER_IDEAS[2],STARTER_IDEAS[4],STARTER_IDEAS[7]];
+  picks.forEach((idea,i)=>{
+   const date=new Date();date.setDate(date.getDate()+i+1);
+   const dateKey=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+   const draft=buildCreatorDraft(idea);
+   state.posts.push({id:id(),title:idea.title,date:dateKey,type:idea.format.includes("Carousel")?"Карусель":"Reels",status:"Ідея",notes:"Hook: "+idea.hook+"\n\n"+idea.shots.join("\n")});
+   state.scripts.push({id:id(),title:draft.title,format:draft.format,hook:draft.hook,body:draft.body,cta:draft.cta,createdAt:new Date().toISOString()});
+  });
+  state.active="home";save();render();toast("Створено план на 5 днів і 5 чернеток сценаріїв");return
+ }
  if(action==="focus-brand-form"){document.getElementById("brandFormWrap")?.scrollIntoView({behavior:"smooth"});document.querySelector('#brandFormWrap input[name="name"]')?.focus()}
  if(action==="focus-reference-form"){document.getElementById("referenceFormWrap")?.scrollIntoView({behavior:"smooth"});document.querySelector('#referenceFormWrap input[name="title"]')?.focus()}
  if(action==="copy-general-dm")copyText(brandMessage({name:"[Brand name]"},"dm"));
