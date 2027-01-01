@@ -136,7 +136,7 @@ function showHelp(){
 }
 document.addEventListener("click",e=>{
  const tab=e.target.closest("[data-tab]");if(tab){state.active=tab.dataset.tab;render();return}
- const del=e.target.closest("[data-delete]");if(del){const k=del.dataset.delete;state[k]=state[k].filter(x=>x.id!==del.dataset.id);save();render();toast("Запис видалено");return}
+ const del=e.target.closest("[data-delete]");if(del){const k=del.dataset.delete;if(k==="footage"){removeMediaFile(del.dataset.id);return}state[k]=state[k].filter(x=>x.id!==del.dataset.id);save();render();toast("Запис видалено");return}
  const action=e.target.closest("[data-action]")?.dataset.action;
  if(action==="export")exportData();if(action==="import")document.getElementById("importFile").click();if(action==="help")showHelp();
  if(action==="focus-brand-form"){document.getElementById("brandFormWrap")?.scrollIntoView({behavior:"smooth"});document.querySelector('#brandFormWrap input[name="name"]')?.focus()}
@@ -147,10 +147,17 @@ document.addEventListener("click",e=>{
  if(copyBrand){const brand=state.brands.find(x=>x.id===copyBrand.dataset.copyBrand);if(brand)copyText(brandMessage(brand,copyBrand.dataset.copyKind||"dm"))}
  const saveIdea=e.target.closest("[data-save-reference-idea]");
  if(saveIdea){const idea=REFERENCE_STARTERS[Number(saveIdea.dataset.saveReferenceIdea)];if(idea){add("references",{title:idea.title,category:idea.category,format:idea.format,platform:"Пошуковий бриф",url:"",tags:"пошуковий бриф, "+idea.category,notes:idea.brief+" Що аналізувати: "+idea.check,imageData:""});return}}
+ const media=e.target.closest("[data-play-media]");if(media){openMediaFile(media.dataset.playMedia);return}
+ const generateIdea=e.target.closest("[data-generate-idea]");if(generateIdea){const idea=STARTER_IDEAS[Number(generateIdea.dataset.generateIdea)];if(idea){state.copilotDraft=buildCreatorDraft(idea);state.active="copilot";save();render();document.getElementById("copilotResult")?.scrollIntoView({behavior:"smooth"});return}}
+ if(e.target.closest("[data-save-copilot]")&&state.copilotDraft){const d=state.copilotDraft;state.scripts.push({id:id(),title:d.title,format:d.format,hook:d.hook,body:d.body,cta:d.cta,createdAt:new Date().toISOString()});state.active="scripts";save();render();toast("Сценарій збережено в бібліотеці");return}
+ if(e.target.closest("[data-copy-copilot]")&&state.copilotDraft){const d=state.copilotDraft;copyText(d.title+"\n\n"+d.body+"\n\nCAPTION\n"+d.caption);return}
+ if(e.target.closest("[data-open-chatgpt]")&&state.copilotDraft){copyText(state.copilotDraft.prompt);window.open("https://chatgpt.com/","_blank","noopener");toast("Запит скопійовано. Встав його в ChatGPT.");return}
  const prev=e.target.closest("[data-preview-carousel]");if(prev){const item=state.carousels.find(x=>x.id===prev.dataset.previewCarousel);const target=document.getElementById("carouselPreview");target.innerHTML=`<section class="card" style="margin-top:14px"><div class="card-head"><h2>${esc(item.title)}</h2><button class="mini-btn" id="closePreview">Закрити</button></div><div class="slide-preview">${item.slides.map((s,i)=>`<div class="slide"><small>SLIDE ${String(i+1).padStart(2,"0")}</small><b>${esc(s)}</b><p>${i===item.slides.length-1?esc(item.cta||""): " "}</p></div>`).join("")}</div></section>`;document.getElementById("closePreview").onclick=()=>target.innerHTML="";target.scrollIntoView({behavior:"smooth"});}
- if(e.target.closest("[data-close]"))document.getElementById("modalRoot").innerHTML="";
+ if(e.target.closest("[data-close]")){document.getElementById("modalRoot").innerHTML="";if(activeMediaObjectUrl){URL.revokeObjectURL(activeMediaObjectUrl);activeMediaObjectUrl=null}}
 });
+document.addEventListener("input",e=>{if(e.target.matches("[data-media-search]")){const q=e.target.value.toLowerCase();document.querySelectorAll(".media-asset").forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(q)})}});
 document.addEventListener("change",e=>{
+ const mediaInput=e.target.closest("[data-media-upload]");if(mediaInput){pendingMediaFiles=Array.from(mediaInput.files||[]);const label=document.getElementById("mediaSelected");if(label)label.textContent=pendingMediaFiles.length?pendingMediaFiles.map(f=>f.name+" · "+fileSizeLabel(f.size)).join(" | "):"Файли ще не вибрані"}
  const stage=e.target.closest("[data-brand-stage]");
  if(stage){const brand=state.brands.find(x=>x.id===stage.dataset.brandStage);if(brand){brand.stage=stage.value;save();toast("Етап співпраці оновлено")}return}
  const upload=e.target.closest("[data-reference-upload]");
@@ -182,6 +189,8 @@ document.addEventListener("submit",e=>{
  if(type==="brain"){state.brain=d;save();render();toast("Профіль бренду збережено");return}
  if(type==="brand"){add("brands",d);return}
  if(type==="reference"){(()=>{delete d.refImage;add("references",{...d,imageData:d.imageData||"",imageName:d.imageName||""})})();return}
+ if(type==="media"){if(!pendingMediaFiles.length){toast("Спочатку обери відео або фото");return}saveMediaFiles(pendingMediaFiles,d);return}
+ if(type==="copilot"){const idea=STARTER_IDEAS.find(x=>x.category===d.category)||STARTER_IDEAS[0];state.copilotDraft=buildCreatorDraft(idea,d.topic||"",d.goal||"Reach",d.duration||"20–30 sec");save();render();document.getElementById("copilotResult")?.scrollIntoView({behavior:"smooth"});toast("Концепцію підготовлено");return}
  if(type==="carousel"){const slides=(d.slides||"").split("\n").map(x=>x.trim()).filter(Boolean);if(!slides.length){toast("Додай хоча б один слайд");return}add("carousels",{title:d.title,slides,cta:d.cta});return}
  const map={post:"posts",script:"scripts",editor:"editor",trial:"trials",comment:"comments",footage:"footage",style:"styles"};
  const collection=map[type];if(collection)add(collection,d);
