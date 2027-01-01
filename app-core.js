@@ -25,8 +25,23 @@ const fresh = () => ({
  active:"home"
 });
 let state = load();
-function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return fresh()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function load(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(KEY)||"{}");
+  const base=fresh();
+  for(const key of ["posts","scripts","editor","carousels","trials","comments","footage","styles"]){
+   if(Array.isArray(raw[key]))base[key]=raw[key];
+  }
+  if(raw.analytics&&typeof raw.analytics==="object")base.analytics={...base.analytics,...raw.analytics};
+  if(raw.brain&&typeof raw.brain==="object")base.brain={...base.brain,...raw.brain};
+  if(SECTIONS.some(section=>section[0]===raw.active))base.active=raw.active;
+  return base;
+ }catch(e){return fresh()}
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(state));return true}
+ catch(e){console.warn("Creator Studio: local save unavailable",e);return false}
+}
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
 function navButton(s,compact=false){return `<button class="nav-link ${state.active===s[0]?"active":""}" data-tab="${s[0]}"><span class="nav-icon">${s[1]}</span><span>${s[2]}</span></button>`}
