@@ -71,3 +71,4 @@ function rows(items,fields,emptyText){
  return `<div class="list">${items.slice().reverse().map((it,idx)=>`<div class="list-row"><div class="grow"><b>${esc(it[fields.title]||"Без назви")}</b><p>${esc(it[fields.sub]||"")}</p>${it.status?statusPill(it.status):""}${it.date?` <span class="pill">${dateLabel(it.date)}</span>`:""}</div><button class="mini-btn delete" data-delete="${fields.collection}" data-id="${it.id}">Видалити</button></div>`).join("")}</div>`;
 }
 function metric(label,value,foot,icon){return `<div class="card"><div class="card-head"><span class="metric-label">${label}</span><span class="metric-icon">${icon}</span></div><div class="metric-value">${value}</div><div class="metric-foot">${foot}</div></div>`}
+function safeHttpUrl(value=""){try{const u=new URL(String(value));return ["http:","https:"].includes(u.protocol)?u.href:""}catch(e){return ""}}
