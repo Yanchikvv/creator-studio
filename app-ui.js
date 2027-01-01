@@ -71,23 +71,15 @@ function fileSizeLabel(bytes){
 }
 function createMediaThumbnail(file){
  return new Promise(resolve=>{
-  const url=URL.createObjectURL(file);
+  const url=URL.createObjectURL(file);let finished=false;
+  const finish=value=>{if(finished)return;finished=true;clearTimeout(timer);URL.revokeObjectURL(url);resolve(value)};
+  const timer=setTimeout(()=>finish(""),6000);
   const draw=(source,w,h)=>{
-   try{
-    const max=720,scale=Math.min(1,max/Math.max(w,h)),canvas=document.createElement("canvas");
-    canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
-    canvas.getContext("2d").drawImage(source,0,0,canvas.width,canvas.height);
-    resolve(canvas.toDataURL("image/jpeg",.72));
-   }catch(error){resolve("")}finally{URL.revokeObjectURL(url)}
+   try{const max=420,scale=Math.min(1,max/Math.max(w,h)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.getContext("2d").drawImage(source,0,0,canvas.width,canvas.height);finish(canvas.toDataURL("image/jpeg",.55))}
+   catch(error){finish("")}
   };
-  if(file.type.startsWith("image/")){
-   const img=new Image();img.onload=()=>draw(img,img.naturalWidth,img.naturalHeight);img.onerror=()=>{URL.revokeObjectURL(url);resolve("")};img.src=url;
-  }else{
-   const video=document.createElement("video");video.muted=true;video.playsInline=true;video.preload="metadata";
-   video.onloadedmetadata=()=>{try{video.currentTime=Math.min(1,Math.max(.1,(video.duration||1)/3))}catch(error){URL.revokeObjectURL(url);resolve("")}};
-   video.onseeked=()=>draw(video,video.videoWidth||480,video.videoHeight||270);
-   video.onerror=()=>{URL.revokeObjectURL(url);resolve("")};video.src=url;
-  }
+  if(file.type.startsWith("image/")){const img=new Image();img.onload=()=>draw(img,img.naturalWidth,img.naturalHeight);img.onerror=()=>finish("");img.src=url}
+  else{const video=document.createElement("video");video.muted=true;video.playsInline=true;video.preload="metadata";video.onloadedmetadata=()=>{try{video.currentTime=Math.min(1,Math.max(.1,(video.duration||1)/3))}catch(error){finish("")}};video.onseeked=()=>draw(video,video.videoWidth||480,video.videoHeight||270);video.onerror=()=>finish("");video.src=url}
  });
 }
 async function saveMediaFiles(files,meta){
