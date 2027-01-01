@@ -127,10 +127,16 @@ function showHelp(){
  document.getElementById("modalRoot").innerHTML=`<div class="modal-backdrop" data-close><div class="modal"><button class="mini-btn modal-close" data-close>Закрити ✕</button><h2>Як користуватися Creator Studio</h2><p><b>1. Збереження.</b> У версії 1.0 дані записуються в локальне сховище браузера на поточному пристрої.</p><p><b>2. Перенесення на iPad або iPhone.</b> Натисни «Експортувати дані», збережи JSON у Файли, а на іншому пристрої відкрий платформу та натисни «Імпортувати копію».</p><p><b>3. Додавання на головний екран.</b> Відкрий платформу в Safari → Поділитися → На початковий екран.</p><p><b>4. Офлайн.</b> Після першого завантаження платформа може відкриватися без інтернету, якщо браузер зберіг кеш.</p><p><b>5. Brand Partnerships.</b> Додавай бренди, контакти, follow-up, змінюй етап співпраці та копіюй англомовні DM/email-шаблони.</p><p><b>6. Reference Library.</b> Зберігай посилання, нотатки та стиснуті скриншоти референсів. Зображення входять до резервної копії.</p><p><b>7. Медіатека.</b> Відео й фото зберігаються локально в IndexedDB цього браузера. Для великих оригіналів потрібне вільне місце на пристрої.</p><p><b>8. AI Co-pilot.</b> Швидкий генератор формує готові сценарії з вбудованої бібліотеки. Для вільної генерації через ChatGPT кнопка копіює персональний запит і відкриває ChatGPT.</p><p><b>9. Межі версії.</b> Пряме підключення Instagram, автоматичне читання Insights і синхронізація між пристроями поки не активовані.</p></div></div>`;
 }
 document.addEventListener("click",e=>{
- const tab=e.target.closest("[data-tab]");if(tab){state.active=tab.dataset.tab;render();return}
+ const tab=e.target.closest("[data-tab]");if(tab){state.active=tab.dataset.tab;render();document.getElementById("sidebar")?.classList.remove("open");return}
+ const monthShift=e.target.closest("[data-month-shift]");
+ if(monthShift){const n=Number(monthShift.dataset.monthShift);const d=n===0?new Date():new Date((state.calendarMonth||new Date().toISOString().slice(0,7))+"-01T12:00:00");if(n!==0)d.setMonth(d.getMonth()+n);state.calendarMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");save();render();return}
+ const calendarDay=e.target.closest("[data-calendar-date]");
+ if(calendarDay){const input=document.getElementById("calendarDate");if(input)input.value=calendarDay.dataset.calendarDate;document.getElementById("calendarAddForm")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector('.calendar-form input[name="title"]')?.focus({preventScroll:true});return}
  const del=e.target.closest("[data-delete]");if(del){const k=del.dataset.delete;if(k==="footage"){removeMediaFile(del.dataset.id);return}state[k]=state[k].filter(x=>x.id!==del.dataset.id);save();render();toast("Запис видалено");return}
  const action=e.target.closest("[data-action]")?.dataset.action;
  if(action==="export")exportData();if(action==="import")document.getElementById("importFile").click();if(action==="help")showHelp();
+ if(action==="open-menu"){document.getElementById("sidebar").classList.toggle("open");return}
+ if(action==="quick-add-post"||action==="focus-calendar-form"){state.active="calendar";render();document.getElementById("calendarAddForm")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector('.calendar-form input[name="title"]')?.focus({preventScroll:true});return}
  if(action==="create-week-plan"){
   const picks=[STARTER_IDEAS[0],STARTER_IDEAS[1],STARTER_IDEAS[2],STARTER_IDEAS[4],STARTER_IDEAS[7]];
   picks.forEach((idea,i)=>{
@@ -161,6 +167,8 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{if(e.target.matches("[data-media-search]")){const q=e.target.value.toLowerCase();document.querySelectorAll(".media-asset").forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(q)})}});
 document.addEventListener("change",e=>{
  const mediaInput=e.target.closest("[data-media-upload]");if(mediaInput){pendingMediaFiles=Array.from(mediaInput.files||[]);const label=document.getElementById("mediaSelected");if(label)label.textContent=pendingMediaFiles.length?pendingMediaFiles.map(f=>f.name+" · "+fileSizeLabel(f.size)).join(" | "):"Файли ще не вибрані"}
+ const postStatus=e.target.closest("[data-post-status]");
+ if(postStatus){const post=state.posts.find(x=>x.id===postStatus.dataset.postStatus);if(post){post.status=postStatus.value;save();render();toast("Статус контенту оновлено")}return}
  const stage=e.target.closest("[data-brand-stage]");
  if(stage){const brand=state.brands.find(x=>x.id===stage.dataset.brandStage);if(brand){brand.stage=stage.value;save();toast("Етап співпраці оновлено")}return}
  const upload=e.target.closest("[data-reference-upload]");
@@ -189,6 +197,7 @@ document.addEventListener("change",e=>{
 document.addEventListener("submit",e=>{
  const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());const type=f.dataset.form;
  if(type==="analytics"){state.analytics=d;save();render();toast("Статистику оновлено");return}
+ if(type==="post"){d.mediaIds=new FormData(f).getAll("mediaIds");add("posts",d);return}
  if(type==="brain"){state.brain=d;save();render();toast("Профіль бренду збережено");return}
  if(type==="brand"){add("brands",d);return}
  if(type==="reference"){(()=>{delete d.refImage;add("references",{...d,imageData:d.imageData||"",imageName:d.imageName||""})})();return}
