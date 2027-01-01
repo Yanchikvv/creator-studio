@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071a3a">
+  <meta name="description" content="Особиста Creator Studio для планування та управління Instagram-контентом.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Creator Studio</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <div><strong>Creator Studio</strong><small>PERSONAL INSTAGRAM WORKSPACE</small></div>
+      </div>
+      <div class="top-actions">
+        <span class="local-status"><i></i> Локальний режим</span>
+        <button class="icon-btn" id="backupBtn" title="Резервна копія" aria-label="Резервна копія">↧</button>
+        <button class="icon-btn" id="menuBtn" title="Меню" aria-label="Меню">☰</button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav id="sideNav" class="nav-list"></nav>
+        <div class="sidebar-bottom">
+          <div class="storage-card">
+            <span class="storage-icon">◇</span>
+            <div><b>Твої дані</b><small>Зберігаються на цьому пристрої</small></div>
+          </div>
+          <button class="nav-link utility-link" data-action="export">↧ <span>Експортувати дані</span></button>
+          <button class="nav-link utility-link" data-action="import">↥ <span>Імпортувати копію</span></button>
+          <button class="nav-link utility-link" data-action="help">ⓘ <span>Як користуватися</span></button>
+        </div>
+      </aside>
+      <main class="main-content">
+        <div class="mobile-nav-wrap"><nav id="mobileNav" class="mobile-nav"></nav></div>
+        <section id="view" aria-live="polite"></section>
+        <footer class="footer-note">CREATOR STUDIO <span>•</span> VERSION 1.0 <span>•</span> PERSONAL WORKSPACE</footer>
+      </main>
+    </div>
+  </div>
+  <input id="importFile" type="file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modalRoot"></div>
+  <script src="app.js"></script>
+</body>
+</html>
