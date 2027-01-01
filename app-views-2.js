@@ -12,8 +12,50 @@ function socialView(){
  return head("social")+`<div class="grid two">${formBox("comment","Додати коментар",formField("Коментар","comment","Текст повідомлення","textarea",true)+formField("Тема / контекст","context","До якого допису?")+formField("Чернетка відповіді","reply","Твоя відповідь","textarea",true)+selectField("Статус","status",["Потрібна відповідь","Чернетка готова","Відповідь надіслана"]),"Зберегти")}${card("Список коментарів",state.comments.length?`<div class="list">${state.comments.slice().reverse().map(c=>`<div class="list-row"><div class="grow"><b>${esc(c.comment)}</b><p>${esc(c.context||"")}<br><br><strong>Відповідь:</strong> ${esc(c.reply||"—")}</p>${statusPill(c.status)}</div><button class="mini-btn delete" data-delete="comments" data-id="${c.id}">Видалити</button></div>`).join("")}</div>`:empty("Додай коментарі, які потрібно опрацювати."))}</div><div class="tip">Відповіді тут зберігаються як чернетки. Платформа не читає та не надсилає Instagram Direct або коментарі автоматично.</div>`;
 }
 function calendarView(){
+ const cursor=state.calendarMonth||new Date().toISOString().slice(0,7);
+ const parts=cursor.split("-").map(Number),year=parts[0],month=parts[1];
+ const first=new Date(year,month-1,1),offset=(first.getDay()+6)%7;
+ const days=Array.from({length:42},(_,i)=>new Date(year,month-1,1-offset+i));
+ const keyOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ const todayKey=keyOf(new Date());
  const posts=state.posts.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
- return head("calendar")+`<div class="grid two">${formBox("post","Запланувати контент",formField("Назва","title","Назва публікації")+formField("Дата","date","","date")+selectField("Формат","type",["Reels","Stories","Карусель","Пост","Live"])+selectField("Статус","status",["Ідея","У роботі","Готово","Опубліковано"])+formField("Тема / примітки","notes","Короткий опис","textarea",true),"Додати в календар")}${card("План публікацій",posts.length?`<div class="calendar-list">${posts.map(p=>`<div class="calendar-item"><div class="calendar-date">${dateLabel(p.date)}</div><b>${esc(p.title)}</b><div class="small muted">${esc(p.type)} · ${esc(p.notes||"")}</div><div style="margin-top:9px">${statusPill(p.status)}</div><div class="item-actions"><button class="mini-btn delete" data-delete="posts" data-id="${p.id}">Видалити</button></div></div>`).join("")}</div>`:empty("Додай першу публікацію, щоб зібрати контент-план."))}</div>`;
+ const monthName=first.toLocaleDateString("uk-UA",{month:"long",year:"numeric"});
+ const weekDays=["ПН","ВТ","СР","ЧТ","ПТ","СБ","НД"];
+ const cells=days.map(day=>{
+  const key=keyOf(day),items=posts.filter(p=>p.date===key);
+  return `<div class="calendar-day ${day.getMonth()!==month-1?"outside-month":""} ${key===todayKey?"is-today":""}" data-calendar-date="${key}">
+   <div class="calendar-day-top"><span>${day.getDate()}</span>${items.length?`<small>${items.length} ${items.length===1?"пост":"записів"}</small>`:""}</div>
+   <div class="calendar-day-events">${items.slice(0,2).map(p=>`<div class="calendar-event status-${p.status==="Опубліковано"?"posted":p.status==="Готово"?"ready":p.status==="У роботі"?"work":"idea"}"><b>${esc(p.title)}</b><small>${esc(p.type||"Контент")}</small></div>`).join("")}${items.length>2?`<small class="calendar-more">+${items.length-2} ще</small>`:""}</div>
+  </div>`;
+ }).join("");
+ const mediaOptions=state.footage.length?state.footage.slice().reverse().map(f=>`<label class="media-pick"><input type="checkbox" name="mediaIds" value="${esc(f.id)}"><span><b>${esc(f.title)}</b><small>${esc(f.project||f.tags||"Медіатека")}</small></span></label>`).join(""):`<div class="media-pick-empty">Медіатека поки порожня. <button type="button" class="text-action" data-tab="footage">Завантажити фото або відео ↗</button></div>`;
+ const statusOptions=["Ідея","У роботі","Готово","Опубліковано"];
+ const list=posts.length?posts.slice().reverse().map(p=>{
+  const linked=(p.mediaIds||[]).map(id=>state.footage.find(f=>f.id===id)).filter(Boolean);
+  return `<article class="planned-post"><div class="planned-date"><b>${p.date?new Date(p.date+"T12:00:00").getDate():"—"}</b><small>${p.date?new Date(p.date+"T12:00:00").toLocaleDateString("uk-UA",{month:"short"}):"без дати"}</small></div><div class="planned-post-main"><div class="planned-post-meta">${esc(p.type||"Контент")} ${p.category?"· "+esc(p.category):""}</div><h3>${esc(p.title)}</h3><p>${esc(p.notes||p.caption||"Додай опис, хук або примітки до публікації.")}</p>${linked.length?`<div class="planned-assets">${linked.map(f=>`<span>▧ ${esc(f.title)}</span>`).join("")}</div>`:""}</div><div class="planned-post-controls"><label><small>СТАТУС</small><select data-post-status="${p.id}">${statusOptions.map(x=>`<option ${(p.status||"Ідея")===x?"selected":""}>${x}</option>`).join("")}</select></label><button class="mini-btn delete" data-delete="posts" data-id="${p.id}">Видалити</button></div></article>`;
+ }).join(""):empty("Щойно додаси публікацію, вона з'явиться тут і у відповідному дні календаря.");
+ return head("calendar",`<button class="btn" data-tab="footage">▧ Медіатека</button><button class="btn primary" data-action="focus-calendar-form">＋ Новий запис</button>`)
+ + `<section class="calendar-intro"><div><div class="eyebrow">YOUR CONTENT PLAN</div><h2>Плануй зйомки та публікації в одному календарі.</h2><p>Додавай ідеї, прив'язуй готові фото й відео, змінюй статус у міру роботи.</p></div><div class="calendar-intro-stats"><span><b>${state.posts.length}</b><small>УСЬОГО ЗАПИСІВ</small></span><span><b>${state.posts.filter(p=>p.status==="Готово").length}</b><small>ГОТОВО ДО ПУБЛІКАЦІЇ</small></span></div></section>
+ <section class="calendar-layout">
+  <div class="calendar-main-panel">
+   <div class="calendar-month-head"><div><div class="eyebrow">MONTH VIEW</div><h2>${monthName.charAt(0).toUpperCase()+monthName.slice(1)}</h2></div><div class="calendar-month-controls"><button class="calendar-arrow" data-month-shift="-1" aria-label="Попередній місяць">←</button><button class="calendar-today" data-month-shift="0">Сьогодні</button><button class="calendar-arrow" data-month-shift="1" aria-label="Наступний місяць">→</button></div></div>
+   <div class="calendar-weekdays">${weekDays.map(d=>`<span>${d}</span>`).join("")}</div>
+   <div class="calendar-grid">${cells}</div>
+   <div class="calendar-legend"><span><i class="p-dot p-idea"></i> Ідея</span><span><i class="p-dot p-work"></i> У роботі</span><span><i class="p-dot p-ready"></i> Готово</span><span><i class="p-dot p-posted"></i> Опубліковано</span></div>
+  </div>
+  <section class="calendar-add-panel" id="calendarAddForm">
+   <div class="calendar-add-heading"><div><div class="eyebrow">QUICK ADD</div><h2>Додати контент</h2><p>Заповни основне — решту можна доповнити пізніше.</p></div><span class="add-plus">＋</span></div>
+   <form data-form="post" class="calendar-form">
+    <div class="field"><label>Назва / робоча ідея</label><input name="title" placeholder="Наприклад, perfume routine" required></div>
+    <div class="calendar-form-row"><div class="field"><label>Дата</label><input id="calendarDate" name="date" type="date" value="${todayKey}" required></div><div class="field"><label>Формат</label><select name="type"><option>Reels</option><option>Stories</option><option>Карусель</option><option>Пост</option><option>UGC</option><option>Live</option></select></div></div>
+    <div class="calendar-form-row"><div class="field"><label>Статус</label><select name="status"><option>Ідея</option><option>У роботі</option><option>Готово</option><option>Опубліковано</option></select></div><div class="field"><label>Напрямок</label><select name="category"><option>Fashion</option><option>Beauty</option><option>Perfume</option><option>Sportswear</option><option>Travel</option><option>UGC</option><option>Lifestyle</option><option>Other</option></select></div></div>
+    <div class="field"><label>Хук, опис або примітки</label><textarea name="notes" rows="3" placeholder="Про що ролик? Який перший кадр або ключова думка?"></textarea></div>
+    <div class="field"><div class="field-label-row"><label>Прикріпити матеріали</label><button type="button" class="text-action" data-tab="footage">＋ Додати в медіатеку</button></div><div class="media-picker">${mediaOptions}</div><small class="field-help">Познач фото або відео, які вже завантажені у Footage.</small></div>
+    <button class="btn primary calendar-submit" type="submit">Додати до контент-плану ↗</button>
+   </form>
+  </section>
+ </section>
+ <section class="planned-list-section"><div class="section-heading"><div><div class="eyebrow">ALL CONTENT</div><h2>Усі заплановані матеріали</h2></div><span class="section-hint">${posts.length} записів · статус можна змінювати тут</span></div><div class="planned-post-list">${list}</div></section>`;
 }
 function footageView(){
  return head("footage")+`<div class="grid two">${formBox("footage","Додати матеріал до каталогу",formField("Назва файлу","title","Наприклад, IMG_2048.MOV")+formField("Тема / проєкт","project","Для якого ролика?")+formField("Теги","tags","beauty, lifestyle, product")+formField("Нотатки","notes","Що є в кадрі, потрібний фрагмент","textarea",true),"Додати матеріал")}${card("Каталог відео",state.footage.length?`<div class="list">${state.footage.slice().reverse().map(f=>`<div class="list-row"><div class="metric-icon">▣</div><div class="grow"><b>${esc(f.title)}</b><p>${esc(f.project||"Без проєкту")} · ${esc(f.tags||"")}<br>${esc(f.notes||"")}</p></div><button class="mini-btn delete" data-delete="footage" data-id="${f.id}">Видалити</button></div>`).join("")}</div>`:empty("Занось назви відеофайлів і додавай теги для пошуку."))}</div><div class="tip">Цей каталог зберігає описи та посилання на назви файлів. Самі відео залишаються у Фото або iCloud Drive.</div>`;
