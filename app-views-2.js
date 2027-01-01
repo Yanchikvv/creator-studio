@@ -209,7 +209,7 @@ function renderCopilotDraft(d){
  <div class="draft-block"><small>SHOT LIST</small><ol>${d.shots.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>
  <div class="draft-block"><small>CAPTION</small><p class="draft-caption">${esc(d.caption)}</p></div>
  <div class="draft-block"><small>EDITING NOTES</small><p>Open with movement or a close-up. Keep cuts purposeful, use natural light, add concise English subtitles, and finish on a clear product / outfit / location frame.</p></div>
- <div class="copilot-result-actions"><button class="btn primary" data-save-copilot>＋ Зберегти сценарій</button><button class="btn" data-copy-copilot>Скопіювати весь сценарій</button><button class="btn ghost" data-open-chatgpt>Розширити з ChatGPT ↗</button></div></section>`;
+ <div class="copilot-result-actions"><button class="btn primary" data-save-copilot>＋ Зберегти сценарій</button><button class="btn" data-add-draft-to-calendar>Додати до календаря ↗</button><button class="btn" data-copy-copilot>Скопіювати весь сценарій</button><button class="btn ghost" data-open-chatgpt>Розширити з ChatGPT ↗</button></div></section>`;
 }
 function copilotView(){
  const d=state.copilotDraft;
