@@ -171,7 +171,7 @@ function renderCopilotDraft(d){
 }
 function copilotView(){
  const d=state.copilotDraft;
- const picks=STARTER_IDEAS.slice(0,6);
+ const picks=STARTER_IDEAS;
  return head("copilot",`<span class="pill blue">CREATIVE MODE</span>`)+`
  <section class="copilot-hero"><div class="copilot-hero-copy"><div class="eyebrow">YOUR AI CREATIVE DIRECTOR</div><h2>Тобі не потрібно починати з порожнього екрана.</h2><p>Обери напрямок — отримай готовий хук, англомовний voiceover, план кадрів, монтажні нотатки та підпис.</p><div class="copilot-hero-tags"><span>FASHION</span><span>BEAUTY</span><span>PERFUME</span><span>TRAVEL</span><span>UGC</span></div></div><div class="copilot-orbit"><div class="orbit-core">✦</div><i class="orbit-dot dot-a"></i><i class="orbit-dot dot-b"></i><i class="orbit-dot dot-c"></i></div></section>
  <section class="copilot-generator card"><div class="card-head"><div><div class="eyebrow">CREATE A NEW CONCEPT</div><h2>Що знімаємо?</h2></div><span class="pill">PERSONALIZED</span></div>
