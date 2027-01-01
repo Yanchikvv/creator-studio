@@ -1,4 +1,4 @@
-const VIEWS={home:homeView,strategist:strategistView,editor:editorView,carousels:carouselsView,trials:trialsView,scripts:scriptsView,social:socialView,calendar:calendarView,footage:footageView,brain:brainView,styles:stylesView};
+const VIEWS={home:homeView,strategist:strategistView,editor:editorView,brands:brandView,references:referencesView,carousels:carouselsView,trials:trialsView,scripts:scriptsView,social:socialView,calendar:calendarView,footage:footageView,brain:brainView,styles:stylesView};
 function render(){
  const root=document.getElementById("view");
  try{
@@ -17,6 +17,17 @@ window.addEventListener("error",event=>{
  }
 });
 window.addEventListener("unhandledrejection",event=>console.error("Creator Studio async error:",event.reason));
+function copyText(text){
+ try{
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>toast("Текст скопійовано")).catch(()=>fallbackCopy(text));}
+  else fallbackCopy(text);
+ }catch(e){fallbackCopy(text)}
+}
+function fallbackCopy(text){
+ const area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();
+ try{document.execCommand("copy");toast("Текст скопійовано")}catch(e){toast("Не вдалося скопіювати текст")}
+ area.remove();
+}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function add(collection,obj){state[collection].push({id:id(),...obj,createdAt:new Date().toISOString()});save();render();toast("Збережено")}
 function exportData(){
@@ -34,13 +45,49 @@ document.addEventListener("click",e=>{
  const del=e.target.closest("[data-delete]");if(del){const k=del.dataset.delete;state[k]=state[k].filter(x=>x.id!==del.dataset.id);save();render();toast("Запис видалено");return}
  const action=e.target.closest("[data-action]")?.dataset.action;
  if(action==="export")exportData();if(action==="import")document.getElementById("importFile").click();if(action==="help")showHelp();
+ if(action==="focus-brand-form"){document.getElementById("brandFormWrap")?.scrollIntoView({behavior:"smooth"});document.querySelector('#brandFormWrap input[name="name"]')?.focus()}
+ if(action==="focus-reference-form"){document.getElementById("referenceFormWrap")?.scrollIntoView({behavior:"smooth"});document.querySelector('#referenceFormWrap input[name="title"]')?.focus()}
+ if(action==="copy-general-dm")copyText(brandMessage({name:"[Brand name]"},"dm"));
+ if(action==="copy-general-email")copyText(brandMessage({name:"[Brand name]"},"email"));
+ const copyBrand=e.target.closest("[data-copy-brand]");
+ if(copyBrand){const brand=state.brands.find(x=>x.id===copyBrand.dataset.copyBrand);if(brand)copyText(brandMessage(brand,copyBrand.dataset.copyKind||"dm"))}
+ const saveIdea=e.target.closest("[data-save-reference-idea]");
+ if(saveIdea){const idea=REFERENCE_STARTERS[Number(saveIdea.dataset.saveReferenceIdea)];if(idea){add("references",{title:idea.title,category:idea.category,format:idea.format,platform:"Пошуковий бриф",url:"",tags:"пошуковий бриф, "+idea.category,notes:idea.brief+" Що аналізувати: "+idea.check,imageData:""});return}}
  const prev=e.target.closest("[data-preview-carousel]");if(prev){const item=state.carousels.find(x=>x.id===prev.dataset.previewCarousel);const target=document.getElementById("carouselPreview");target.innerHTML=`<section class="card" style="margin-top:14px"><div class="card-head"><h2>${esc(item.title)}</h2><button class="mini-btn" id="closePreview">Закрити</button></div><div class="slide-preview">${item.slides.map((s,i)=>`<div class="slide"><small>SLIDE ${String(i+1).padStart(2,"0")}</small><b>${esc(s)}</b><p>${i===item.slides.length-1?esc(item.cta||""): " "}</p></div>`).join("")}</div></section>`;document.getElementById("closePreview").onclick=()=>target.innerHTML="";target.scrollIntoView({behavior:"smooth"});}
  if(e.target.closest("[data-close]"))document.getElementById("modalRoot").innerHTML="";
+});
+document.addEventListener("change",e=>{
+ const stage=e.target.closest("[data-brand-stage]");
+ if(stage){const brand=state.brands.find(x=>x.id===stage.dataset.brandStage);if(brand){brand.stage=stage.value;save();toast("Етап співпраці оновлено")}return}
+ const upload=e.target.closest("[data-reference-upload]");
+ if(upload&&upload.files&&upload.files[0]){
+  const file=upload.files[0];
+  if(!file.type.startsWith("image/")){toast("Обери файл зображення");return}
+  if(file.size>15*1024*1024){toast("Файл завеликий. Обери зображення до 15 МБ.");upload.value="";return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    const max=1100,scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const data=canvas.toDataURL("image/jpeg",.7);
+    const form=upload.closest("form");form.querySelector('[name="imageData"]').value=data;form.querySelector('[name="imageName"]').value=file.name;
+    const preview=document.getElementById("referenceUploadPreview");preview.innerHTML='<img alt="Preview" src="'+data+'"><small>'+esc(file.name)+' · оптимізовано для збереження</small>';
+   };
+   img.onerror=()=>toast("Не вдалося прочитати це зображення. Спробуй JPG або PNG.");
+   img.src=reader.result;
+  };
+  reader.onerror=()=>toast("Не вдалося завантажити зображення");
+  reader.readAsDataURL(file);
+ }
 });
 document.addEventListener("submit",e=>{
  const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f).entries());const type=f.dataset.form;
  if(type==="analytics"){state.analytics=d;save();render();toast("Статистику оновлено");return}
  if(type==="brain"){state.brain=d;save();render();toast("Профіль бренду збережено");return}
+ if(type==="brand"){add("brands",d);return}
+ if(type==="reference"){add("references",{...d,imageData:d.imageData||"",imageName:d.imageName||""});return}
  if(type==="carousel"){const slides=(d.slides||"").split("\n").map(x=>x.trim()).filter(Boolean);if(!slides.length){toast("Додай хоча б один слайд");return}add("carousels",{title:d.title,slides,cta:d.cta});return}
  const map={post:"posts",script:"scripts",editor:"editor",trial:"trials",comment:"comments",footage:"footage",style:"styles"};
  const collection=map[type];if(collection)add(collection,d);
