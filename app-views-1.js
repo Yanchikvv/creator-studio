@@ -1,21 +1,72 @@
 function homeView(){
- const upcoming=state.posts.filter(p=>p.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+ const upcoming=state.posts.filter(p=>p.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
  const a=state.analytics;
- const er=(Number(a.likes||0)+Number(a.comments||0)+Number(a.saves||0)+Number(a.shares||0))/Math.max(1,Number(a.reach||0))*100;
- return head("home",`<button class="btn" data-action="export">↧ Резервна копія</button><button class="btn primary" data-tab="calendar">＋ Запланувати</button>`)
- + `<div class="card hero-card"><div class="eyebrow">YOUR CONTENT HQ</div><h2>Усе для роботи з Instagram — в одному просторі.</h2><p>Плануй публікації, готуй сценарії, збирай референси та фіксуй результати. Дані цієї версії зберігаються локально на пристрої.</p><button class="btn primary" data-tab="scripts">Створити сценарій →</button></div>
- <div class="section-title"><h2>Огляд робочого простору</h2><span>Твої поточні дані</span></div>
- <div class="grid stats">${metric("Заплановано публікацій",state.posts.length,state.posts.filter(p=>p.status!=="Опубліковано").length+" ще в роботі","▦")}${metric("Сценарії",state.scripts.length,"Збережено в бібліотеці","✎")}${metric("Монтажні завдання",state.editor.length,"Проєкти Reels","✂")}${metric("Останній ER",a.reach?er.toFixed(2)+"%":"—",a.reach?"За внесеними показниками":"Додай статистику в розділі Стратег","◉")}</div>
- <div class="section-title"><h2>Швидкий доступ</h2><span>Основні дії</span></div>
- <div class="quick-grid">
- <button class="quick-action" data-tab="scripts"><span>✎</span><b>Новий сценарій</b><small>Хук, сцени, CTA</small></button>
- <button class="quick-action" data-tab="calendar"><span>▦</span><b>Контент-план</b><small>Додати публікацію</small></button>
- <button class="quick-action" data-tab="editor"><span>✂</span><b>Монтаж Reels</b><small>Створити ТЗ</small></button>
- <button class="quick-action" data-tab="strategist"><span>◉</span><b>Статистика</b><small>Оцінити результати</small></button></div>
- <div class="grid two" style="margin-top:16px">
- ${card("Найближчі публікації",upcoming.length?`<div class="list">${upcoming.map(p=>`<div class="list-row"><div class="grow"><b>${esc(p.title)}</b><p>${dateLabel(p.date)} · ${esc(p.type||"Контент")}</p></div>${statusPill(p.status)}</div>`).join("")}</div>`:empty("Тут з'являться публікації з контент-календаря."))}
- ${card("Твоя система",`<div class="list-row"><div class="metric-icon">◇</div><div class="grow"><b>Локальне збереження</b><p>Дані зберігаються в браузері цього пристрою. Експортуй резервну копію, щоб перенести їх на інший пристрій.</p></div></div><div class="tip">Для синхронізації між iPhone та iPad у наступній версії можна підключити безкоштовну хмарну базу даних.</div>`)}
- </div>`;
+ const interactions=Number(a.likes||0)+Number(a.comments||0)+Number(a.saves||0)+Number(a.shares||0);
+ const er=Number(a.reach)>0?(interactions/Number(a.reach)*100).toFixed(2)+"%":"—";
+ const count=state.posts.length+state.scripts.length+state.editor.length+state.carousels.length;
+ const statusCount=status=>state.posts.filter(p=>p.status===status).length;
+ const tools=[
+  ["editor","▶","Reels Studio","Монтажні ТЗ, хуки та структура відео"],
+  ["carousels","▤","Carousel Lab","Слайди, логіка подачі та CTA"],
+  ["scripts","✎","AI Scriptwriter","Бібліотека сценаріїв і гачків"],
+  ["calendar","▦","Content Calendar","Планування публікацій за датами"],
+  ["strategist","◉","Analytics","Охоплення, взаємодії та ER"],
+  ["footage","▣","Media Library","Каталог матеріалів і референсів"],
+  ["brain","✧","Brand Brain","Тон комунікації та контентні опори"],
+  ["trials","◇","Trial Reels","Порівняння гіпотез і перших хуків"]
+ ];
+ return head("home",`<button class="btn" data-action="export">↧ Backup</button><button class="btn primary" data-tab="calendar">＋ Новий контент</button>`)
+ + `<section class="home-hero">
+   <div class="hero-copy">
+    <div class="hero-kicker"><span class="live-dot"></span> YOUR PERSONAL CREATOR WORKSPACE</div>
+    <h2>Твій контент.<br><em>Твоя система.</em></h2>
+    <p>Плануй Instagram, збирай ідеї, створюй сценарії та відстежуй результати в одному робочому просторі.</p>
+    <div class="hero-actions"><button class="btn primary" data-tab="scripts">Створити сценарій <span>↗</span></button><button class="btn ghost" data-tab="calendar">Відкрити календар</button></div>
+    <div class="hero-footnote"><span>01</span> CONTENT PLANNING <i></i><span>02</span> CREATIVE PRODUCTION <i></i><span>03</span> ANALYTICS</div>
+   </div>
+   <div class="hero-visual" aria-hidden="true">
+    <div class="visual-glow"></div>
+    <div class="visual-window">
+     <div class="visual-top"><span class="window-dots"><i></i><i></i><i></i></span><span>CREATOR DESK</span><b>•••</b></div>
+     <div class="visual-layout">
+      <div class="visual-mini-nav"><b>CS</b><i>⌂</i><i>▶</i><i>▤</i><i>▦</i><i>◉</i></div>
+      <div class="visual-main"><div class="visual-greeting">CONTENT OVERVIEW <b>↗</b></div><div class="visual-tiles"><div class="visual-tile tile-reel"><small>REELS / 01</small><b>Make<br>something<br>worth watching.</b><span>▶</span></div><div class="visual-tile tile-script"><small>YOUR NEXT IDEA</small><b>Hook.<br>Story.<br>Action.</b><span>✳</span></div><div class="visual-tile tile-calendar"><small>THIS WEEK</small><b>Plan<br>create<br>publish.</b><span>▦</span></div></div><div class="visual-bottom"><span>CONTENT FLOW</span><div><i></i><i></i><i></i><i></i></div><b>READY TO CREATE</b></div></div>
+     </div>
+    </div>
+    <div class="floating-note note-top"><span>✦</span><div><b>Creative mode</b><small>Ideas into content</small></div></div>
+    <div class="floating-note note-bottom"><span>↗</span><div><b>One workspace</b><small>From brief to publish</small></div></div>
+   </div>
+  </section>
+  <div class="home-section-head"><div><div class="eyebrow">YOUR OVERVIEW</div><h2>Робочий простір</h2></div><span class="home-date">PERSONAL INSTAGRAM HQ</span></div>
+  <div class="grid stats home-stats">
+   ${metric("Публікації",state.posts.length,statusCount("Опубліковано")+" опубліковано","▦")}
+   ${metric("Сценарії",state.scripts.length,"У твоїй бібліотеці","✎")}
+   ${metric("Монтажні ТЗ",state.editor.length,"Reels та відеопроєкти","▶")}
+   ${metric("Engagement rate",er,a.reach?"За внесеними показниками":"Додай статистику","↗")}
+  </div>
+  <div class="home-dashboard-grid">
+   <section class="home-main-column">
+    <div class="home-section-head compact"><div><div class="eyebrow">PICK YOUR TOOL</div><h2>Інструменти Creator Studio</h2></div><span class="muted small">${tools.length} WORKSPACES</span></div>
+    <div class="home-feature-grid">
+     ${tools.map((t,i)=>`<button class="feature-card feature-${i+1}" data-tab="${t[0]}"><span class="feature-icon">${t[1]}</span><span class="feature-text"><b>${t[2]}</b><small>${t[3]}</small></span><span class="feature-arrow">↗</span></button>`).join("")}
+    </div>
+    <div class="home-section-head compact"><div><div class="eyebrow">CONTENT PIPELINE</div><h2>Статус контенту</h2></div><button class="text-action" data-tab="calendar">Відкрити календар ↗</button></div>
+    <div class="pipeline-card">
+     <div class="pipeline-stage"><span class="stage-dot stage-idea"></span><small>ІДЕЇ</small><b>${statusCount("Ідея")}</b></div>
+     <div class="pipeline-stage"><span class="stage-dot stage-work"></span><small>У РОБОТІ</small><b>${statusCount("У роботі")}</b></div>
+     <div class="pipeline-stage"><span class="stage-dot stage-ready"></span><small>ГОТОВО</small><b>${statusCount("Готово")}</b></div>
+     <div class="pipeline-stage"><span class="stage-dot stage-posted"></span><small>ОПУБЛІКОВАНО</small><b>${statusCount("Опубліковано")}</b></div>
+    </div>
+   </section>
+   <aside class="home-side-column">
+    <section class="side-panel next-panel"><div class="panel-topline"><span class="eyebrow">NEXT UP</span><span class="panel-mark">✦</span></div><h3>Наступний крок</h3><p>${upcoming.length?"Твій найближчий запланований контент.":"Додай першу публікацію, щоб зібрати власний контент-план."}</p>
+     ${upcoming.length?upcoming.map(p=>`<div class="upcoming-item"><span class="upcoming-date">${dateLabel(p.date)}</span><b>${esc(p.title)}</b><small>${esc(p.type||"Контент")} · ${esc(p.status||"Ідея")}</small></div>`).join(""):empty("Календар поки порожній. Почни з однієї ідеї.")}
+     <button class="btn primary full-btn" data-tab="calendar">＋ Додати в календар</button>
+    </section>
+    <section class="side-panel focus-panel"><div class="eyebrow">CREATOR FOCUS</div><h3>Твоя система росту</h3><div class="focus-row"><span>01</span><div><b>Стратегія</b><small>Визнач теми та цілі контенту</small></div></div><div class="focus-row"><span>02</span><div><b>Виробництво</b><small>Збери сценарій і монтажне ТЗ</small></div></div><div class="focus-row"><span>03</span><div><b>Аналіз</b><small>Порівняй результати публікацій</small></div></div><div class="focus-footer"><span>${count} збережених матеріалів</span><span>YOUR WORKSPACE</span></div></section>
+   </aside>
+  </div>
+  <div class="home-disclaimer">Дані зберігаються локально на цьому пристрої. Автоматичне підключення до Instagram та AI-генерація ще не активовані.</div>`;
 }
 function formField(label,name,placeholder="",type="text",full=false,value=""){
  return `<div class="field ${full?"full":""}"><label>${label}</label>${type==="textarea"?`<textarea name="${name}" placeholder="${placeholder}">${esc(value)}</textarea>`:`<input name="${name}" type="${type}" placeholder="${placeholder}" value="${esc(value)}">`}</div>`;
