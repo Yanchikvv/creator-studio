@@ -161,7 +161,7 @@ function buildCreatorDraft(idea,topic="",goal="Reach",duration="20–30 sec"){
 }
 function renderCopilotDraft(d){
  if(!d)return "";
- return `<section class="copilot-result"><div class="copilot-result-head"><div><div class="eyebrow">YOUR READY-TO-SHOOT CONCEPT</div><h2>${esc(d.title)}</h2></div><span class="pill green">DRAFT READY</span></div>
+ return `<section class="copilot-result" id="copilotResult"><div class="copilot-result-head"><div><div class="eyebrow">YOUR READY-TO-SHOOT CONCEPT</div><h2>${esc(d.title)}</h2></div><span class="pill green">DRAFT READY</span></div>
  <div class="draft-hook"><small>OPENING HOOK</small><b>${esc(d.hook)}</b></div>
  <div class="draft-columns"><div class="draft-block"><small>VOICEOVER / ENGLISH</small><p>${esc(d.voiceover)}</p></div><div class="draft-block"><small>CALL TO ACTION</small><p>${esc(d.cta)}</p></div></div>
  <div class="draft-block"><small>SHOT LIST</small><ol>${d.shots.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>
