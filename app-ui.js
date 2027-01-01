@@ -202,4 +202,4 @@ document.getElementById("backupBtn").addEventListener("click",exportData);
 document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
 document.getElementById("importFile").addEventListener("change",e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=""});
 render();
-if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=8",{updateViaCache:"none"}).then(registration=>registration.update()).catch(()=>{}))}
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=9",{updateViaCache:"none"}).then(registration=>registration.update()).catch(()=>{}))}
