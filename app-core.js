@@ -61,7 +61,7 @@ function load(){
    if(Array.isArray(raw[key]))base[key]=raw[key];
   }
   if(raw.analytics&&typeof raw.analytics==="object")base.analytics={...base.analytics,...raw.analytics};
-  if(raw.brain&&typeof raw.brain==="object")base.brain={...base.brain,...raw.brain};
+  if(raw.brain&&typeof raw.brain==="object"){for(const key of Object.keys(base.brain)){if(typeof raw.brain[key]==="string"&&raw.brain[key].trim())base.brain[key]=raw.brain[key]}}
   if(SECTIONS.some(section=>section[0]===raw.active))base.active=raw.active;
   return base;
  }catch(e){return fresh()}
