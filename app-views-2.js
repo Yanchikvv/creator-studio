@@ -48,7 +48,7 @@ Best regards,
 [Your name]
 [Instagram profile]
 [Email / contact]`;
- return `Hi ${name} team! I’m a content creator, videographer and UGC creator making English-language content across fashion, beauty, lifestyle and travel. I really like [specific detail about your brand] and would love to explore a collaboration. I can create Reels, UGC videos, product demos, styling content and photo/video assets tailored to your visual identity. Would you be open to discussing a potential partnership? I’d be happy to share a few creative ideas.`;
+ return `Hi ${name} team! I’m a content creator, videographer and video editor making English-language content across fashion, beauty, lifestyle and travel. I really like [specific detail about your brand] and would love to explore a collaboration. I can support the full creative cycle — concept, shoot planning, filming and editing — and create Reels, UGC videos, product demos, styling content and photo/video assets at home or outdoors. Would you be open to discussing a potential partnership? I’d be happy to share a few creative ideas.`;
 }
 function brandView(){
  const counts=BRAND_STAGES.slice(0,8).map(stage=>({stage,count:state.brands.filter(b=>b.stage===stage).length}));
@@ -72,6 +72,10 @@ function brandView(){
  <div class="brand-pitch-grid">
   <section class="side-panel"><div class="eyebrow">OUTREACH / INSTAGRAM DM</div><h3>Перше повідомлення</h3><p>Короткий англомовний шаблон. Перед надсиланням додай конкретну деталь про бренд і персональну ідею.</p><button class="btn primary" data-action="copy-general-dm">Скопіювати DM</button></section>
   <section class="side-panel"><div class="eyebrow">OUTREACH / EMAIL</div><h3>Комерційна пропозиція</h3><p>Лист із переліком форматів: Reels, UGC, product demo, styling та фото/відео assets. Без вигаданих цифр охоплення.</p><button class="btn primary" data-action="copy-general-email">Скопіювати email</button></section>
+ </div>
+ <div class="brand-pitch-grid">
+  <section class="side-panel"><div class="eyebrow">MEDIA KIT CHECKLIST</div><h3>Що підготувати до першого пітчу</h3><div class="focus-row"><span>01</span><div><b>Короткий профіль англійською</b><small>Ніша, формат контенту, мови та країни аудиторії.</small></div></div><div class="focus-row"><span>02</span><div><b>3–5 сильних прикладів</b><small>Reels, UGC, product demo, styling або travel.</small></div></div><div class="focus-row"><span>03</span><div><b>Актуальні Insights</b><small>Охоплення, середні перегляди, географія й залученість.</small></div></div><div class="focus-row"><span>04</span><div><b>Умови виробництва</b><small>Deliverables, строки, кількість правок, usage rights та paid ads.</small></div></div><button class="btn" data-tab="strategist">Внести статистику ↗</button></section>
+  <section class="side-panel"><div class="eyebrow">YOUR CREATOR POSITIONING</div><h3>Твоя сильна сторона</h3><p>Повний цикл створення контенту: концепція, організація зйомки, фото й відео, монтаж, візуальна подача та публікація. У пропозиціях брендам акцентуй на готовому контенті й продакшені, а не лише на кількості підписників.</p><button class="btn" data-tab="brain">Переглянути профіль ↗</button></section>
  </div>
  <div class="tip">Початковий список країн і категорій уже врахований. Контакти брендів не вигадуються: додавай перевірені PR, influencer marketing або partnerships адреси. Умови й ціни фіксуй після відповіді бренду.</div>`;
 }
