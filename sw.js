@@ -1,8 +1,8 @@
-const CACHE="creator-studio-v10-cache";
+const CACHE="creator-studio-v11-cache";
 const FILES=[
- "./","./index.html","./styles.css?v=10","./app-core.js?v=10",
- "./app-views-1.js?v=10","./app-views-2.js?v=10","./app-ui.js?v=10",
- "./manifest.webmanifest?v=10","./icons/icon.svg?v=10"
+ "./","./index.html","./styles.css?v=11","./app-core.js?v=11",
+ "./app-views-1.js?v=11","./app-views-2.js?v=11","./app-ui.js?v=11",
+ "./manifest.webmanifest?v=11","./icons/icon.svg?v=11"
 ];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
